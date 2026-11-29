@@ -1,0 +1,35 @@
+name: POE Covens Economy Tracker
+
+on:
+  schedule:
+    - cron: '0,30 * * * *'  # 每小时的 0 分和 30 分自动运行
+  workflow_dispatch:         # 允许你随时手动点击测试
+
+permissions:
+  contents: write            # 允许自动把数据存回你的仓库
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+
+      - name: Install dependencies
+        run: pip install requests
+
+      - name: Run scraper
+        run: python main.py
+
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/
+          git diff --staged --quiet || git commit -m "Update POE data $(date -u +%F_%H:%M)"
+          git push
