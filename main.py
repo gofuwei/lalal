@@ -8,19 +8,20 @@ from curl_cffi import requests as curl_requests
 LEAGUE_NAME = "Covens"
 BASE_URL = "https://poe.ninja/poe1/api/economy/exchange/current/overview"
 
+# 分类名称已全部汉化
 CATEGORIES = {
-    "Currency": {"url": BASE_URL, "type": "Currency"},
-    "Fragments": {"url": BASE_URL, "type": "Fragment"},
-    "DivinationCards": {"url": BASE_URL, "type": "DivinationCard"},
-    "Resonators": {"url": BASE_URL, "type": "Resonator"},
-    "Essences": {"url": BASE_URL, "type": "Essence"},
-    "Fossils": {"url": BASE_URL, "type": "Fossil"},
-    "Oils": {"url": BASE_URL, "type": "Oil"},
-    "Runegrafts": {"url": BASE_URL, "type": "Runegraft"},
-    "Tattoos": {"url": BASE_URL, "type": "Tattoo"},
+    "通货": {"url": BASE_URL, "type": "Currency"},
+    "碎片": {"url": BASE_URL, "type": "Fragment"},
+    "命运卡": {"url": BASE_URL, "type": "DivinationCard"},
+    "共振器": {"url": BASE_URL, "type": "Resonator"},
+    "精华": {"url": BASE_URL, "type": "Essence"},
+    "化石": {"url": BASE_URL, "type": "Fossil"},
+    "圣油": {"url": BASE_URL, "type": "Oil"},
+    "符文移植": {"url": BASE_URL, "type": "Runegraft"},
+    "纹身": {"url": BASE_URL, "type": "Tattoo"},
 }
 
-# 📖 终极汉化字典（全量版，包含所有大小写变体）
+# 📖 终极汉化字典
 NAME_MAPPING = {
     # --- 命运卡遗漏补全 ---
     "The Void": "虚空", "The Breach": "裂隙", "The Aspirant": "志在必得",
@@ -187,7 +188,7 @@ NAME_MAPPING = {
     "Whispering Essence Of Hatred": "憎恨之低语精华", "Whispering Essence Of Woe": "悲痛之低语精华",
     "Whispering Essence Of Contempt": "轻视之低语精华", "Whispering Essence Of Greed": "贪婪之低语精华",
 
-    # --- 纹身 & 符文 大写 The/Of ---
+    # --- 纹身 & 符文 ---
     "Tattoo Of The Hinekora Warrior": "辛格拉战士的文身", "Tattoo Of The Valako Stormrider": "瓦拉克驭雷者的文身",
     "Tattoo Of The Valako Warrior": "瓦拉克战士的文身", "Tattoo Of The Valako Scout": "瓦拉克斥候的文身",
     "Tattoo Of The Hinekora Deathwarden": "辛格拉死亡守卫的文身", "Tattoo Of The Tawhoa Warrior": "塔赫亚战士的文身",
@@ -374,8 +375,9 @@ def process_and_report(data, category_name, divine_rate, timestamp):
         return
         
     os.makedirs("data", exist_ok=True)
-    latest_file = f"data/{category_name}_latest.csv"
-    history_file = "data/history.csv"
+    # 这里的文件名已经改成了中文
+    latest_file = f"data/{category_name}_最新.csv"
+    history_file = "data/历史数据.csv"
     header = ["时间", "物品名称", "单价(混沌石)", "标准交易量", "每小时估算成交件数"]
     
     rows = []
@@ -418,14 +420,14 @@ def process_and_report(data, category_name, divine_rate, timestamp):
 
     if not rows: return
 
-    # 最新快照 (覆盖，按成交量排序，方便单独看)
+    # 1. 最新快照 (覆盖，按成交量排序)
     rows.sort(key=lambda x: x[4], reverse=True)
     with open(latest_file, "w", newline="", encoding="utf-8-sig") as f:
         writer = csv.writer(f)
         writer.writerow(header)
         writer.writerows(rows)
         
-    # 历史记录 (追加，用于画图表)
+    # 2. 历史记录 (追加到统一的历史库)
     file_exists = os.path.exists(history_file)
     with open(history_file, "a", newline="", encoding="utf-8-sig") as f:
         writer = csv.writer(f)
@@ -434,7 +436,7 @@ def process_and_report(data, category_name, divine_rate, timestamp):
         for r in rows:
             writer.writerow([timestamp, category_name, r[1], r[2], r[3], r[4]])
             
-    print(f"  └─> 生成成功，共 {len(rows)} 条数据。")
+    print(f"  └─> {category_name} 生成成功，共 {len(rows)} 条数据。")
 
 def main():
     timestamp = datetime.utcnow().strftime("%Y-%m-%d %H:%M:%S")
