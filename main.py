@@ -1,31 +1,27 @@
-import requests
 import csv
 import os
 from datetime import datetime
+from curl_cffi import requests as curl_requests # 使用 curl_cffi
 
-LEAGUE = "Covens" 
-
+# ================= 配置区 =================
+LEAGUE = "Covens"
 CATEGORIES = {
     "Currency": {"endpoint": "currencyoverview", "type": "Currency"},
     "Fragments": {"endpoint": "currencyoverview", "type": "Fragment"},
-    "Runegrafts": {"endpoint": "itemoverview", "type": "Runegraft"}, 
+    "Runegrafts": {"endpoint": "itemoverview", "type": "Runegraft"},
     "Tattoos": {"endpoint": "itemoverview", "type": "Tattoo"},
     "DivinationCards": {"endpoint": "itemoverview", "type": "DivinationCard"},
     "Resonators": {"endpoint": "itemoverview", "type": "Resonator"},
     "Essences": {"endpoint": "itemoverview", "type": "Essence"},
     "Fossils": {"endpoint": "itemoverview", "type": "Fossil"},
 }
-
-# 模拟真实浏览器的请求头
-HEADERS = {
-    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
-    "Accept": "application/json"
-}
+# ==========================================
 
 def get_divine_rate():
     url = f"https://poe.ninja/api/data/currencyoverview?league={LEAGUE}&type=Currency"
     try:
-        resp = requests.get(url, headers=HEADERS, timeout=30)
+        # 使用 impersonate="chrome" 来模拟 Chrome 浏览器的 TLS 指纹
+        resp = curl_requests.get(url, impersonate="chrome", timeout=30)
         data = resp.json()
         for item in data.get("lines", []):
             if item.get("currencyTypeName") == "Divine Orb":
@@ -38,18 +34,20 @@ def fetch_category(cat_info):
     url = f"https://poe.ninja/api/data/{cat_info['endpoint']}?league={LEAGUE}&type={cat_info['type']}"
     print(f"请求地址: {url}")
     try:
-        resp = requests.get(url, headers=HEADERS, timeout=30)
+        # 同样使用 impersonate="chrome"
+        resp = curl_requests.get(url, impersonate="chrome", timeout=30)
+        # 如果返回的 HTTP 状态码不是 200，则返回 None 并打印错误
+        if resp.status_code != 200:
+            print(f"请求失败，状态码: {resp.status_code}, 响应内容: {resp.text[:200]}")
+            return None
         return resp.json()
     except Exception as e:
         print(f"请求出错: {e}")
         return None
 
 def process_and_report(data, category_name, divine_rate, timestamp):
-    # 无论有没有数据，先确保 data 文件夹存在
     os.makedirs("data", exist_ok=True)
     file_path = f"data/{category_name}_report.csv"
-    
-    # 先准备好表头
     header = ["时间", "物品名称", "单价(混沌石)", "标准交易量", "每小时估算成交件数"]
     
     rows = []
@@ -76,7 +74,6 @@ def process_and_report(data, category_name, divine_rate, timestamp):
     if rows:
         rows.sort(key=lambda x: x[4], reverse=True)
         
-    # 写入 CSV（即使数据为空，也会生成一个带表头的空文件，保证 Git 提交成功）
     with open(file_path, "w", newline="", encoding="utf-8-sig") as f:
         writer = csv.writer(f)
         writer.writerow(header)
