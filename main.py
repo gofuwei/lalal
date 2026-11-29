@@ -1,42 +1,47 @@
 import csv
 import os
 from datetime import datetime
-from curl_cffi import requests as curl_requests # 使用 curl_cffi
+from curl_cffi import requests as curl_requests
 
 # ================= 配置区 =================
 LEAGUE = "Covens"
+# 注意：我们更新了 API 的根地址和路径
+BASE_URL = "https://poe.ninja/poe1/api/economy"
 CATEGORIES = {
-    "Currency": {"endpoint": "currencyoverview", "type": "Currency"},
-    "Fragments": {"endpoint": "currencyoverview", "type": "Fragment"},
-    "Runegrafts": {"endpoint": "itemoverview", "type": "Runegraft"},
-    "Tattoos": {"endpoint": "itemoverview", "type": "Tattoo"},
-    "DivinationCards": {"endpoint": "itemoverview", "type": "DivinationCard"},
-    "Resonators": {"endpoint": "itemoverview", "type": "Resonator"},
-    "Essences": {"endpoint": "itemoverview", "type": "Essence"},
-    "Fossils": {"endpoint": "itemoverview", "type": "Fossil"},
+    "Currency": {"endpoint": "exchange/current/overview", "type": "Currency"},
+    "Fragments": {"endpoint": "exchange/current/overview", "type": "Fragment"},
+    "Runegrafts": {"endpoint": "stash/current/item/overview", "type": "Runegraft"},
+    "Tattoos": {"endpoint": "stash/current/item/overview", "type": "Tattoo"},
+    "DivinationCards": {"endpoint": "stash/current/item/overview", "type": "DivinationCard"},
+    "Resonators": {"endpoint": "stash/current/item/overview", "type": "Resonator"},
+    "Essences": {"endpoint": "stash/current/item/overview", "type": "Essence"},
+    "Fossils": {"endpoint": "stash/current/item/overview", "type": "Fossil"},
 }
 # ==========================================
 
 def get_divine_rate():
-    url = f"https://poe.ninja/api/data/currencyoverview?league={LEAGUE}&type=Currency"
+    """获取神圣石价格作为基准"""
+    # 注意：汇率的 API 路径也更新了
+    url = f"{BASE_URL}/exchange/current/overview?league={LEAGUE}&type=Currency"
     try:
-        # 使用 impersonate="chrome" 来模拟 Chrome 浏览器的 TLS 指纹
         resp = curl_requests.get(url, impersonate="chrome", timeout=30)
+        if resp.status_code != 200:
+            print(f"获取汇率失败，状态码: {resp.status_code}")
+            return 122  # 失败时返回默认值
         data = resp.json()
         for item in data.get("lines", []):
             if item.get("currencyTypeName") == "Divine Orb":
                 return item.get("chaosEquivalent", 122)
     except Exception as e:
-        print(f"获取汇率失败，使用默认值: {e}")
+        print(f"获取汇率异常: {e}")
     return 122
 
 def fetch_category(cat_info):
-    url = f"https://poe.ninja/api/data/{cat_info['endpoint']}?league={LEAGUE}&type={cat_info['type']}"
+    """通用分类抓取函数"""
+    url = f"{BASE_URL}/{cat_info['endpoint']}?league={LEAGUE}&type={cat_info['type']}"
     print(f"请求地址: {url}")
     try:
-        # 同样使用 impersonate="chrome"
         resp = curl_requests.get(url, impersonate="chrome", timeout=30)
-        # 如果返回的 HTTP 状态码不是 200，则返回 None 并打印错误
         if resp.status_code != 200:
             print(f"请求失败，状态码: {resp.status_code}, 响应内容: {resp.text[:200]}")
             return None
@@ -46,6 +51,7 @@ def fetch_category(cat_info):
         return None
 
 def process_and_report(data, category_name, divine_rate, timestamp):
+    """处理数据并生成报表"""
     os.makedirs("data", exist_ok=True)
     file_path = f"data/{category_name}_report.csv"
     header = ["时间", "物品名称", "单价(混沌石)", "标准交易量", "每小时估算成交件数"]
