@@ -20,11 +20,13 @@ jobs:
         with:
           python-version: '3.10'
 
-       - name: Install dependencies
-         run: pip install requests curl_cffi
+      - name: Install dependencies
+        run: pip install requests curl_cffi
 
       - name: Run scraper
-        run: python main.py
+        run: |
+          sleep 5
+          python main.py
 
       - name: Commit and push
         run: |
