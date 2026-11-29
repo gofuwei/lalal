@@ -5,29 +5,28 @@ from curl_cffi import requests as curl_requests
 
 # ================= 配置区 =================
 LEAGUE = "Covens"
-# 注意：我们更新了 API 的根地址和路径
-BASE_URL = "https://poe.ninja/poe1/api/economy"
+# 回归官方正确的 API 基础路径
+BASE_URL = "https://poe.ninja/api/data"
+
 CATEGORIES = {
-    "Currency": {"endpoint": "exchange/current/overview", "type": "Currency"},
-    "Fragments": {"endpoint": "exchange/current/overview", "type": "Fragment"},
-    "Runegrafts": {"endpoint": "stash/current/item/overview", "type": "Runegraft"},
-    "Tattoos": {"endpoint": "stash/current/item/overview", "type": "Tattoo"},
-    "DivinationCards": {"endpoint": "stash/current/item/overview", "type": "DivinationCard"},
-    "Resonators": {"endpoint": "stash/current/item/overview", "type": "Resonator"},
-    "Essences": {"endpoint": "stash/current/item/overview", "type": "Essence"},
-    "Fossils": {"endpoint": "stash/current/item/overview", "type": "Fossil"},
+    "Currency": {"endpoint": "currencyoverview", "type": "Currency"},
+    "Fragments": {"endpoint": "currencyoverview", "type": "Fragment"},
+    "Runegrafts": {"endpoint": "itemoverview", "type": "Runegraft"},
+    "Tattoos": {"endpoint": "itemoverview", "type": "Tattoo"},
+    "DivinationCards": {"endpoint": "itemoverview", "type": "DivinationCard"},
+    "Resonators": {"endpoint": "itemoverview", "type": "Resonator"},
+    "Essences": {"endpoint": "itemoverview", "type": "Essence"},
+    "Fossils": {"endpoint": "itemoverview", "type": "Fossil"},
 }
 # ==========================================
 
 def get_divine_rate():
-    """获取神圣石价格作为基准"""
-    # 注意：汇率的 API 路径也更新了
-    url = f"{BASE_URL}/exchange/current/overview?league={LEAGUE}&type=Currency"
+    url = f"{BASE_URL}/currencyoverview?league={LEAGUE}&type=Currency"
     try:
         resp = curl_requests.get(url, impersonate="chrome", timeout=30)
         if resp.status_code != 200:
             print(f"获取汇率失败，状态码: {resp.status_code}")
-            return 122  # 失败时返回默认值
+            return 122
         data = resp.json()
         for item in data.get("lines", []):
             if item.get("currencyTypeName") == "Divine Orb":
@@ -37,13 +36,12 @@ def get_divine_rate():
     return 122
 
 def fetch_category(cat_info):
-    """通用分类抓取函数"""
     url = f"{BASE_URL}/{cat_info['endpoint']}?league={LEAGUE}&type={cat_info['type']}"
     print(f"请求地址: {url}")
     try:
         resp = curl_requests.get(url, impersonate="chrome", timeout=30)
         if resp.status_code != 200:
-            print(f"请求失败，状态码: {resp.status_code}, 响应内容: {resp.text[:200]}")
+            print(f"请求失败，状态码: {resp.status_code}")
             return None
         return resp.json()
     except Exception as e:
@@ -51,7 +49,6 @@ def fetch_category(cat_info):
         return None
 
 def process_and_report(data, category_name, divine_rate, timestamp):
-    """处理数据并生成报表"""
     os.makedirs("data", exist_ok=True)
     file_path = f"data/{category_name}_report.csv"
     header = ["时间", "物品名称", "单价(混沌石)", "标准交易量", "每小时估算成交件数"]
