@@ -15,6 +15,150 @@ CATEGORIES = {
     "Essences": {"endpoint": "stash/current/item/overview", "type": "Essence"},
     "Fossils": {"endpoint": "stash/current/item/overview", "type": "Fossil"},
 }
+
+# 📖 物品名称汉化字典
+NAME_MAPPING = {
+    "Chaos Orb": "混沌石",
+    "Divine Orb": "神圣石",
+    "Mirror of Kalandra": "卡兰德的魔镜",
+    "Mirror Shard": "卡兰德的魔镜碎片",
+    "Hinekora's Lock": "辛格拉的发辫",
+    "Stacked Deck": "未知的命运卡",
+    "Awakener's Orb": "觉醒者之石",
+    "Ancient Orb": "远古石",
+    "Exalted Orb": "崇高石",
+    "Orb of Alchemy": "点金石",
+    "Orb of Alteration": "改造石",
+    "Orb of Fusing": "链结石",
+    "Orb of Scouring": "重铸石",
+    "Orb of Regret": "后悔石",
+    "Orb of Annulment": "剥离石",
+    "Vaal Orb": "瓦尔宝珠",
+    "Chromatic Orb": "幻色石",
+    "Gemcutter's Prism": "宝石匠的棱镜",
+    "Jeweller's Orb": "工匠石",
+    "Orb of Augmentation": "增幅石",
+    "Orb of Transmutation": "蜕变石",
+    "Regal Orb": "富豪石",
+    "Portal Scroll": "传送卷轴",
+    "Scroll of Wisdom": "知识卷轴",
+    "Armourer's Scrap": "护甲片",
+    "Blacksmith's Whetstone": "磨刀石",
+    "Glassblower's Bauble": "玻璃弹珠",
+    "Blessed Orb": "祝福石",
+    "Orb of Chance": "机会石",
+    "Orb of Unmaking": "粉碎石",
+    "Sacred Orb": "崇神石",
+    "Instilling Orb": "灌顶石",
+    "Enkindling Orb": "启明石",
+    "Rogue's Marker": "赏金猎人印记",
+    
+    # 命能 (Lifeforce)
+    "Vivid Crystallised Lifeforce": "活性黄晶命能",
+    "Primal Crystallised Lifeforce": "原始蓝晶命能",
+    "Wild Crystallised Lifeforce": "狂野紫晶命能",
+    "Sacred Crystallised Lifeforce": "神圣白晶命能",
+    
+    # 其他高级通货
+    "Fracturing Orb": "破溃宝珠",
+    "Fracturing Shard": "破溃碎片",
+    "Tempering Orb": "回火石",
+    "Tailoring Orb": "裁剪石",
+    "Orb of Dominance": "统御宝珠",
+    "Crystallised Rancour": "憎恨结晶",
+    "Volatile Vaal Orb": "无常瓦尔宝珠",
+    "Tainted Divine Teardrop": "污染神泪",
+    "Reflecting Mist": "倒映薄雾",
+    "Refracting Fog": "折射之雾",
+    "Orb of Conflict": "冲突石",
+    "Orb of Remembrance": "铭记石",
+    "Flesh of Xesht": "薛斯的血肉",
+    "Veiled Exalted Orb": "加密崇高石",
+    "Veiled Chaos Orb": "加密混沌石",
+    "Eldritch Chaos Orb": "古灵混沌石",
+    "Eldritch Exalted Orb": "古灵崇高石",
+    "Eldritch Orb of Annulment": "古灵剥离石",
+    "Originator's Exalted Orb": "起源者崇高石",
+    "Primordial Exalted Orb": "原始崇高石",
+    "Foulborn Exalted Orb": "秽生崇高石",
+    "Foulborn Regal Orb": "秽生富豪石",
+    "Foulborn Orb of Augmentation": "秽生增幅石",
+    "Tainted Exalted Orb": "污秽崇高石",
+    "Tainted Chaos Orb": "污秽混沌石",
+    "Tainted Mythic Orb": "污秽神秘石",
+    "Tainted Orb of Fusing": "污秽链结石",
+    "Tainted Jeweller's Orb": "污秽工匠石",
+    "Tainted Chromatic Orb": "污秽幻色石",
+    
+    # 贤主钉
+    "Maven's Chisel of Avarice": "贪婪之贤主钉",
+    "Maven's Chisel of Divination": "神恩之贤主钉",
+    "Maven's Chisel of Procurement": "征用之贤主钉",
+    "Maven's Chisel of Proliferation": "激增之贤主钉",
+    "Maven's Chisel of Threads": "线缕之贤主钉",
+
+    # 势力崇高石
+    "Shaper's Exalted Orb": "塑界者的崇高石",
+    "Elder's Exalted Orb": "裂界者的崇高石",
+    "Crusader's Exalted Orb": "圣战者的崇高石",
+    "Redeemer's Exalted Orb": "救赎者的崇高石",
+    "Hunter's Exalted Orb": "猎人的崇高石",
+    "Warlord's Exalted Orb": "督军的崇高石",
+
+    # 古灵余烬/溶液
+    "Exceptional Eldritch Ember": "卓越古灵余烬",
+    "Grand Eldritch Ember": "上级古灵余烬",
+    "Greater Eldritch Ember": "高级古灵余烬",
+    "Lesser Eldritch Ember": "次级古灵余烬",
+    "Exceptional Eldritch Ichor": "卓越古灵溶液",
+    "Grand Eldritch Ichor": "上级古灵溶液",
+    "Greater Eldritch Ichor": "高级古灵溶液",
+    "Lesser Eldritch Ichor": "次级古灵溶液",
+
+    # 灵核
+    "Soul Core of Intellect": "灵核 of Intellect",
+    "Soul Core of Might": "灵核 of 坚强力量",
+    "Soul Core of Finesse": "灵核 of 娴熟",
+    "Soul Core of Instability": "灵核 of 聚能之界",
+    
+    # 催化剂
+    "Prismatic Catalyst": "棱光催化剂",
+    "Dextral Catalyst": "右旋催化剂",
+    "Sinistral Catalyst": "左旋催化剂",
+    "Fertile Catalyst": "丰沃催化剂",
+    "Tainted Catalyst": "污秽催化剂",
+    "Tempering Catalyst": "回火催化剂",
+    "Unstable Catalyst": "不稳定的催化剂",
+    "Turbulent Catalyst": "猛烈催化剂",
+    "Imbued Catalyst": "灌注催化剂",
+    "Noxious Catalyst": "有害催化剂",
+    "Abrasive Catalyst": "研磨催化剂",
+    "Intrinsic Catalyst": "内在催化剂",
+    "Accelerating Catalyst": "加速催化剂",
+
+    # 简写缩写兼容（API 有时会给缩写）
+    "Alt": "改造石",
+    "Fusing": "链结石",
+    "Jewellers": "工匠石",
+    "Alch": "点金石",
+    "Scour": "重铸石",
+    "Transmute": "蜕变石",
+    "Portal": "传送卷轴",
+    "Vaal": "瓦尔宝珠",
+    "Aug": "增幅石",
+    "Chrome": "幻色石",
+    "Wisdom": "知识卷轴",
+    "Exalted": "崇高石",
+    "Gcp": "宝石匠的棱镜",
+    "Regret": "后悔石",
+    "Scrap": "护甲片",
+    "Regal": "富豪石",
+    "Bauble": "玻璃弹珠",
+    "Annul": "剥离石",
+    "Chance": "机会石",
+    "Whetstone": "磨刀石",
+    "Blessed": "祝福石",
+}
 # ==========================================
 
 def get_divine_rate():
@@ -62,16 +206,23 @@ def process_and_report(data, category_name, divine_rate, timestamp):
         print(f"  └─> 暂无数据")
         return
 
+    # 获取名称的辅助函数（带汉化翻译）
+    def translate_name(en_name):
+        if en_name in NAME_MAPPING:
+            return NAME_MAPPING[en_name]
+        return en_name # 字典里没有就保留英文
+
     if "core" in data:
-        # 格式 A：新版分离式结构
         id_to_name = {item["id"]: item["name"] for item in data["core"].get("items", [])}
         for line in lines:
             item_id = line.get("id")
-            name = id_to_name.get(item_id)
+            en_name = id_to_name.get(item_id)
             
-            # 💡 智能补全：如果 API 没给名字，就用 ID 自己拼一个好看的
-            if not name and item_id:
-                name = item_id.replace('-', ' ').title()
+            if not en_name and item_id:
+                en_name = item_id.replace('-', ' ').title()
+                
+            # 💡 在这里调用翻译
+            name = translate_name(en_name)
                 
             price = line.get("primaryValue", 0)
             volume = line.get("volumePrimaryValue", 0)
@@ -79,9 +230,14 @@ def process_and_report(data, category_name, divine_rate, timestamp):
                 est_trades = int(volume / price)
                 rows.append([timestamp, name, round(price, 2), volume, est_trades])
     else:
-        # 格式 B：旧版平铺式结构
         for line in lines:
-            name = line.get("name") or line.get("currencyTypeName")
+            en_name = line.get("name") or line.get("currencyTypeName")
+            if not en_name:
+                continue
+                
+            # 💡 在这里调用翻译
+            name = translate_name(en_name)
+            
             price = line.get("chaosValue") or line.get("chaosEquivalent")
             if not price and line.get("divineValue"):
                 price = line.get("divineValue") * divine_rate
