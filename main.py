@@ -1,5 +1,6 @@
 import csv
 import os
+import time
 from datetime import datetime
 from curl_cffi import requests as curl_requests
 
@@ -7,31 +8,29 @@ from curl_cffi import requests as curl_requests
 LEAGUE_NAME = "Covens"
 BASE_URL = "https://poe.ninja"
 
+# 核心：全部切回旧版接口，那是唯一被验证成功过的路径
 CATEGORIES = {
-    # 通货与碎片：新版 Exchange 端点 (已跑通)
+    # 通货与碎片走 New Exchange
     "Currency": {"url": f"{BASE_URL}/poe1/api/economy/exchange/current/overview", "type": "Currency"},
     "Fragments": {"url": f"{BASE_URL}/poe1/api/economy/exchange/current/overview", "type": "Fragment"},
     
-    # 物品类：切换为最新的 Stash 端点 (修复 404)
-    "DivinationCards": {"url": f"{BASE_URL}/poe1/api/economy/stash/current/item/overview", "type": "DivinationCard"},
-    "Resonators": {"url": f"{BASE_URL}/poe1/api/economy/stash/current/item/overview", "type": "Resonator"},
-    "Essences": {"url": f"{BASE_URL}/poe1/api/economy/stash/current/item/overview", "type": "Essence"},
-    "Fossils": {"url": f"{BASE_URL}/poe1/api/economy/stash/current/item/overview", "type": "Fossil"},
-    "Oils": {"url": f"{BASE_URL}/poe1/api/economy/stash/current/item/overview", "type": "Oil"},
-    "Runegrafts": {"url": f"{BASE_URL}/poe1/api/economy/stash/current/item/overview", "type": "Runegraft"},
-    "Tattoos": {"url": f"{BASE_URL}/poe1/api/economy/stash/current/item/overview", "type": "Tattoo"},
+    # 物品类走 Old Itemoverview
+    "DivinationCards": {"url": f"{BASE_URL}/api/data/itemoverview", "type": "DivinationCard"},
+    "Resonators": {"url": f"{BASE_URL}/api/data/itemoverview", "type": "Resonator"},
+    "Essences": {"url": f"{BASE_URL}/api/data/itemoverview", "type": "Essence"},
+    "Fossils": {"url": f"{BASE_URL}/api/data/itemoverview", "type": "Fossil"},
+    "Oils": {"url": f"{BASE_URL}/api/data/itemoverview", "type": "Oil"},
+    "Runegrafts": {"url": f"{BASE_URL}/api/data/itemoverview", "type": "Runegraft"},
+    "Tattoos": {"url": f"{BASE_URL}/api/data/itemoverview", "type": "Tattoo"},
 }
 
-# 📖 超级汉化字典（全量补齐，不用动）
+# 📖 超级汉化字典（全量补齐，保持原样）
 NAME_MAPPING = {
-    # --- 命运卡补充 ---
     "The King's Blade": "国王之刃", "The 虚空": "虚空", "The Void": "虚空",
     "The 裂隙": "裂隙", "The Breach": "裂隙", "The Aspirant": "志在必得",
     "能量 Sword": "能量之剑", "Energy Sword": "能量之剑", "The Harvester": "收获者",
-    "Pearls Before Swine": "明珠暗投",
-    # --- 碎片补充 ---
-    "Royal Visage": "皇家面容",
-    # --- 精华全量补齐 (带 Of) ---
+    "Pearls Before Swine": "明珠暗投", "Royal Visage": "皇家面容",
+    # 精华全量补齐
     "Screaming Essence Of Zeal": "热情之咆哮精华", "Screaming Essence Of Suffering": "苦难之咆哮精华",
     "Screaming Essence Of Hatred": "憎恨之咆哮精华", "Screaming Essence Of Greed": "贪婪之咆哮精华",
     "Screaming Essence Of Scorn": "傲视之咆哮精华", "Screaming Essence Of Fear": "恐惧之咆哮精华",
@@ -60,7 +59,7 @@ NAME_MAPPING = {
     "Muttering Essence Of Woe": "悲痛之呢喃精华",
     "Whispering Essence Of Hatred": "憎恨之低语精华", "Whispering Essence Of Woe": "悲痛之低语精华",
     "Whispering Essence Of Contempt": "轻视之低语精华", "Whispering Essence Of Greed": "贪婪之低语精华",
-    # --- 精华普通版补漏 ---
+    # 精华普通版补漏
     "Essence of Desolation": "哀恸精华", "Deafening Essence of Scorn": "傲视之破空精华",
     "Deafening Essence of Zeal": "热情之破空精华", "Essence of Trickery": "诡计精华",
     "Deafening Essence of Woe": "悲痛之破空精华", "Essence of Horror": "极恐精华",
@@ -84,7 +83,7 @@ NAME_MAPPING = {
     "Shrieking Essence of Anger": "愤怒之尖啸精华", "Shrieking Essence of Doubt": "疑惑之尖啸精华",
     "Shrieking Essence of Wrath": "雷霆之尖啸精华", "Shrieking Essence of Misery": "凄惨之尖啸精华",
     "Shrieking Essence of Dread": "忌惮之尖啸精华", "Shrieking Essence of Anguish": "煎熬之尖啸精华",
-    # --- 碎片全量补齐 ---
+    # 碎片全量补齐
     "Simulacrum Splinter": "梦魇拟像裂片", "Valdos Puzzle Box": "瓦尔多的谜之匣",
     "Reality Fragment": "现实碎片", "Devouring Fragment": "灭界碎片",
     "Awakening Fragment": "觉醒碎片", "Blazing Fragment": "焚焰碎片",
@@ -115,7 +114,7 @@ NAME_MAPPING = {
     "Memory Of Loneliness": "孤寂之回忆", "Memory Of Trauma": "创伤之回忆",
     "Zoraths Eye Of Malevolence": "Zorath's Eye of 怨毒光环", "Zoraths Eye Of Authority": "Zorath's Eye of 权威",
     "Zoraths Eye Of The Endless": "Zorath's Eye 无穷之", "Zoraths Eye Of The Inevitable": "Zorath's Eye of the Inevitable",
-    # --- 通货及缩写 ---
+    # 通货及缩写
     "Alt": "改造石", "Fusing": "链结石", "Jewellers": "工匠石", "Alch": "点金石",
     "Scour": "重铸石", "Transmute": "蜕变石", "Portal": "传送卷轴", "Vaal": "瓦尔宝珠",
     "Aug": "增幅石", "Chrome": "幻色石", "Wisdom": "知识卷轴", "Exalted": "崇高石",
@@ -188,7 +187,7 @@ NAME_MAPPING = {
     "Orb Of Intention": "意念石", "Orb of Intention": "意念石",
     "Orb Of Dominance": "统御宝珠", "Orb of Dominance": "统御宝珠",
     "Mavens Orb": "贤主宝珠", "Maven's Orb": "贤主宝珠",
-    # --- 其他分类 ---
+    # 其他分类
     "Hollow Fossil": "镂空化石", "Faceted Fossil": "棱面化石", "Fractured Fossil": "分裂化石",
     "Glyphic Fossil": "雕刻化石", "Sanctified Fossil": "圣洁化石", "Shuddering Fossil": "震颤化石",
     "Opulent Fossil": "丰裕化石", "Corroded Fossil": "腐蚀化石", "Dense Fossil": "致密化石",
@@ -242,6 +241,8 @@ def fetch_category(league_id, cat_info):
     url = f"{cat_info['url']}?league={league_id}&type={cat_info['type']}"
     print(f"请求地址: {url}")
     try:
+        # 每次请求前稍微停顿 2 秒，模拟真人操作，降低被拦截概率
+        time.sleep(2)
         resp = curl_requests.get(url, impersonate="chrome", timeout=30)
         if resp.status_code != 200:
             print(f"  └─> 跳过 (状态码: {resp.status_code})")
