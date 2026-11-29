@@ -5,25 +5,23 @@ from curl_cffi import requests as curl_requests
 
 # ================= 配置区 =================
 LEAGUE_NAME = "Covens"
-BASE_URL = "https://poe.ninja"
+BASE_URL = "https://poe.ninja/poe1/api/economy"
 
+# 关键修正：所有分类统一使用 exchange 端点
 CATEGORIES = {
-    # 通货与碎片：使用已跑通的新版 exchange 端点
-    "Currency": {"url": f"{BASE_URL}/poe1/api/economy/exchange/current/overview", "type": "Currency"},
-    "Fragments": {"url": f"{BASE_URL}/poe1/api/economy/exchange/current/overview", "type": "Fragment"},
+    "Currency": {"url": f"{BASE_URL}/exchange/current/overview", "type": "Currency"},
+    "Fragments": {"url": f"{BASE_URL}/exchange/current/overview", "type": "Fragment"},
+    "DivinationCards": {"url": f"{BASE_URL}/exchange/current/overview", "type": "DivinationCard"},
+    "Resonators": {"url": f"{BASE_URL}/exchange/current/overview", "type": "Resonator"},
+    "Essences": {"url": f"{BASE_URL}/exchange/current/overview", "type": "Essence"},
+    "Fossils": {"url": f"{BASE_URL}/exchange/current/overview", "type": "Fossil"},
     
-    # 其他物品：切换回经典的 itemoverview 端点
-    "DivinationCards": {"url": f"{BASE_URL}/api/data/itemoverview", "type": "DivinationCard"},
-    "Resonators": {"url": f"{BASE_URL}/api/data/itemoverview", "type": "Resonator"},
-    "Essences": {"url": f"{BASE_URL}/api/data/itemoverview", "type": "Essence"},
-    "Fossils": {"url": f"{BASE_URL}/api/data/itemoverview", "type": "Fossil"},
-    
-    # 符文移植与纹身：继续尝试 itemoverview（如官方不公开接口则会返回 404 并自动跳过）
-    "Runegrafts": {"url": f"{BASE_URL}/api/data/itemoverview", "type": "Runegraft"},
-    "Tattoos": {"url": f"{BASE_URL}/api/data/itemoverview", "type": "Tattoo"},
+    # 符文移植与纹身：同样尝试 exchange 端点
+    "Runegrafts": {"url": f"{BASE_URL}/exchange/current/overview", "type": "Runegraft"},
+    "Tattoos": {"url": f"{BASE_URL}/exchange/current/overview", "type": "Tattoo"},
 }
 
-# 📖 近 300 个词条的汉化字典（已涵盖通货、化石、精华、纹身、符文等）
+# 📖 超级汉化字典（近 300 个词条，涵盖你需要的全部分类）
 NAME_MAPPING = {
     # ================= 基础通货与缩写 =================
     "Chaos Orb": "混沌石", "Divine Orb": "神圣石",
@@ -221,7 +219,7 @@ NAME_MAPPING = {
 
 def get_league_id(target_name):
     """动态获取联赛 ID"""
-    url = f"{BASE_URL}/poe1/api/economy/leagues"
+    url = f"{BASE_URL}/leagues"
     try:
         resp = curl_requests.get(url, impersonate="chrome", timeout=30)
         if resp.status_code == 200:
@@ -236,7 +234,7 @@ def get_league_id(target_name):
 
 def get_divine_rate(league_id):
     """获取 D:C 汇率"""
-    url = f"{BASE_URL}/poe1/api/economy/exchange/current/overview?league={league_id}&type=Currency"
+    url = f"{BASE_URL}/exchange/current/overview?league={league_id}&type=Currency"
     try:
         resp = curl_requests.get(url, impersonate="chrome", timeout=30)
         if resp.status_code == 200:
