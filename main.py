@@ -8,22 +8,22 @@ LEAGUE_NAME = "Covens"
 BASE_URL = "https://poe.ninja"
 
 CATEGORIES = {
-    # 通货与碎片：使用 exchange 端点
+    # 通货与碎片：使用已跑通的新版 exchange 端点
     "Currency": {"url": f"{BASE_URL}/poe1/api/economy/exchange/current/overview", "type": "Currency"},
     "Fragments": {"url": f"{BASE_URL}/poe1/api/economy/exchange/current/overview", "type": "Fragment"},
     
-    # 其他物品：使用 stash 端点
-    "DivinationCards": {"url": f"{BASE_URL}/poe1/api/economy/stash/current/item/overview", "type": "DivinationCard"},
-    "Resonators": {"url": f"{BASE_URL}/poe1/api/economy/stash/current/item/overview", "type": "Resonator"},
-    "Essences": {"url": f"{BASE_URL}/poe1/api/economy/stash/current/item/overview", "type": "Essence"},
-    "Fossils": {"url": f"{BASE_URL}/poe1/api/economy/stash/current/item/overview", "type": "Fossil"},
+    # 其他物品：切换回经典的 itemoverview 端点
+    "DivinationCards": {"url": f"{BASE_URL}/api/data/itemoverview", "type": "DivinationCard"},
+    "Resonators": {"url": f"{BASE_URL}/api/data/itemoverview", "type": "Resonator"},
+    "Essences": {"url": f"{BASE_URL}/api/data/itemoverview", "type": "Essence"},
+    "Fossils": {"url": f"{BASE_URL}/api/data/itemoverview", "type": "Fossil"},
     
-    # 符文移植与纹身：同样尝试 stash 端点
-    "Runegrafts": {"url": f"{BASE_URL}/poe1/api/economy/stash/current/item/overview", "type": "Runegraft"},
-    "Tattoos": {"url": f"{BASE_URL}/poe1/api/economy/stash/current/item/overview", "type": "Tattoo"},
+    # 符文移植与纹身：继续尝试 itemoverview（如官方不公开接口则会返回 404 并自动跳过）
+    "Runegrafts": {"url": f"{BASE_URL}/api/data/itemoverview", "type": "Runegraft"},
+    "Tattoos": {"url": f"{BASE_URL}/api/data/itemoverview", "type": "Tattoo"},
 }
 
-# 📖 超级汉化字典（已包含通货、化石、精华、纹身、符文等近 300 个词条）
+# 📖 近 300 个词条的汉化字典（已涵盖通货、化石、精华、纹身、符文等）
 NAME_MAPPING = {
     # ================= 基础通货与缩写 =================
     "Chaos Orb": "混沌石", "Divine Orb": "神圣石",
