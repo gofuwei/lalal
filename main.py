@@ -7,22 +7,17 @@ from curl_cffi import requests as curl_requests
 LEAGUE = "Covens"
 BASE_URL = "https://poe.ninja/poe1/api/economy"
 
-# 分类配置表：根据 API 特性分配端点
 CATEGORIES = {
     "Currency": {"endpoint": "exchange/current/overview", "type": "Currency"},
     "Fragments": {"endpoint": "exchange/current/overview", "type": "Fragment"},
-    # 其他物品尝试使用 stash 端点（如果报错 404，代码里会自动忽略）
     "DivinationCards": {"endpoint": "stash/current/item/overview", "type": "DivinationCard"},
     "Resonators": {"endpoint": "stash/current/item/overview", "type": "Resonator"},
     "Essences": {"endpoint": "stash/current/item/overview", "type": "Essence"},
     "Fossils": {"endpoint": "stash/current/item/overview", "type": "Fossil"},
-    "Runegrafts": {"endpoint": "stash/current/item/overview", "type": "Runegraft"},
-    "Tattoos": {"endpoint": "stash/current/item/overview", "type": "Tattoo"},
 }
 # ==========================================
 
 def get_divine_rate():
-    """直接从通货数据中提取神圣石的汇率"""
     url = f"{BASE_URL}/exchange/current/overview?league={LEAGUE}&type=Currency"
     try:
         resp = curl_requests.get(url, impersonate="chrome", timeout=30)
@@ -30,10 +25,8 @@ def get_divine_rate():
             data = resp.json()
             items = data.get("core", {}).get("items", [])
             lines = data.get("lines", [])
-            # 找到 divine 的 id
             divine_id = next((item["id"] for item in items if item["name"] == "Divine Orb"), None)
             if divine_id:
-                # 找到对应的价格
                 for line in lines:
                     if line.get("id") == divine_id:
                         return line.get("primaryValue", 122)
@@ -69,19 +62,24 @@ def process_and_report(data, category_name, divine_rate, timestamp):
         print(f"  └─> 暂无数据")
         return
 
-    # 🔍 智能判断数据格式
     if "core" in data:
-        # 格式 A：新版分离式结构（如通货）
+        # 格式 A：新版分离式结构
         id_to_name = {item["id"]: item["name"] for item in data["core"].get("items", [])}
         for line in lines:
-            name = id_to_name.get(line.get("id"))
+            item_id = line.get("id")
+            name = id_to_name.get(item_id)
+            
+            # 💡 智能补全：如果 API 没给名字，就用 ID 自己拼一个好看的
+            if not name and item_id:
+                name = item_id.replace('-', ' ').title()
+                
             price = line.get("primaryValue", 0)
             volume = line.get("volumePrimaryValue", 0)
             if name and price > 0:
                 est_trades = int(volume / price)
                 rows.append([timestamp, name, round(price, 2), volume, est_trades])
     else:
-        # 格式 B：旧版平铺式结构（如化石、精华等）
+        # 格式 B：旧版平铺式结构
         for line in lines:
             name = line.get("name") or line.get("currencyTypeName")
             price = line.get("chaosValue") or line.get("chaosEquivalent")
