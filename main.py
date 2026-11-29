@@ -5,14 +5,14 @@ from curl_cffi import requests as curl_requests
 
 # ================= 配置区 =================
 LEAGUE = "Covens"
-# 使用官方文档中的基础路径
 BASE_URL = "https://poe.ninja/poe1/api/economy"
 
+# 根据类型分配正确的端点
 CATEGORIES = {
-    # 通货和碎片使用 exchange 端点
-    "Currency": {"endpoint": "exchange/current/overview", "type": "Currency"},
-    "Fragments": {"endpoint": "exchange/current/overview", "type": "Fragment"},
-    # 其他物品使用 stash 端点，注意路径结构
+    # 通货和碎片使用 currency 端点
+    "Currency": {"endpoint": "stash/current/currency/overview", "type": "Currency"},
+    "Fragments": {"endpoint": "stash/current/currency/overview", "type": "Fragment"},
+    # 其他物品使用 item 端点
     "Runegrafts": {"endpoint": "stash/current/item/overview", "type": "Runegraft"},
     "Tattoos": {"endpoint": "stash/current/item/overview", "type": "Tattoo"},
     "DivinationCards": {"endpoint": "stash/current/item/overview", "type": "DivinationCard"},
@@ -23,15 +23,14 @@ CATEGORIES = {
 # ==========================================
 
 def get_divine_rate():
-    """获取神圣石价格，使用新的 exchange 端点"""
-    url = f"{BASE_URL}/exchange/current/overview?league={LEAGUE}&type=Currency"
+    """获取神圣石价格，使用 currency 端点"""
+    url = f"{BASE_URL}/stash/current/currency/overview?league={LEAGUE}&type=Currency"
     try:
         resp = curl_requests.get(url, impersonate="chrome", timeout=30)
         if resp.status_code != 200:
             print(f"获取汇率失败，状态码: {resp.status_code}")
             return 122
         data = resp.json()
-        # 兼容可能不同的响应结构
         lines = data.get("lines") or data.get("items") or []
         for item in lines:
             if item.get("currencyTypeName") == "Divine Orb":
@@ -62,14 +61,11 @@ def process_and_report(data, category_name, divine_rate, timestamp):
     
     rows = []
     if data:
-        # 兼容不同的响应结构
         lines = data.get("lines") or data.get("items") or []
         if not lines:
             print(f"[{category_name}] 响应中没有 'lines' 或 'items' 字段")
-            # 仍然生成空文件，但包含表头
         else:
             first = lines[0] if lines else {}
-            # 确定名称字段
             name_field = "currencyTypeName" if "currencyTypeName" in first else "name"
             
             for item in lines:
@@ -77,13 +73,11 @@ def process_and_report(data, category_name, divine_rate, timestamp):
                 if not name:
                     continue
                 
-                # 获取价格
                 c_price = item.get("chaosEquivalent") or item.get("chaosValue")
                 d_price = item.get("divineEquivalent") or item.get("divineValue")
                 if not c_price and d_price:
                     c_price = d_price * divine_rate
                 
-                # 获取交易量
                 volume = item.get("volume") or item.get("count") or 0
                 
                 if c_price and c_price > 0 and volume > 0:
