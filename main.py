@@ -7,24 +7,23 @@ from curl_cffi import requests as curl_requests
 LEAGUE_NAME = "Covens"
 BASE_URL = "https://poe.ninja"
 
-# 精准映射 8 个分类对应的端点和参数
 CATEGORIES = {
-    # 通货与碎片：使用新版 exchange 端点
+    # 通货与碎片：使用 exchange 端点
     "Currency": {"url": f"{BASE_URL}/poe1/api/economy/exchange/current/overview", "type": "Currency"},
     "Fragments": {"url": f"{BASE_URL}/poe1/api/economy/exchange/current/overview", "type": "Fragment"},
     
-    # 其他物品：使用经典 itemoverview 端点
-    "DivinationCards": {"url": f"{BASE_URL}/api/data/itemoverview", "type": "DivinationCard"},
-    "Resonators": {"url": f"{BASE_URL}/api/data/itemoverview", "type": "Resonator"},
-    "Essences": {"url": f"{BASE_URL}/api/data/itemoverview", "type": "Essence"},
-    "Fossils": {"url": f"{BASE_URL}/api/data/itemoverview", "type": "Fossil"},
+    # 其他物品：使用 stash 端点
+    "DivinationCards": {"url": f"{BASE_URL}/poe1/api/economy/stash/current/item/overview", "type": "DivinationCard"},
+    "Resonators": {"url": f"{BASE_URL}/poe1/api/economy/stash/current/item/overview", "type": "Resonator"},
+    "Essences": {"url": f"{BASE_URL}/poe1/api/economy/stash/current/item/overview", "type": "Essence"},
+    "Fossils": {"url": f"{BASE_URL}/poe1/api/economy/stash/current/item/overview", "type": "Fossil"},
     
-    # 符文移植与纹身：尝试使用 itemoverview 端点（如果官方未开放，程序会自动跳过并在日志提示）
-    "Runegrafts": {"url": f"{BASE_URL}/api/data/itemoverview", "type": "Runegraft"},
-    "Tattoos": {"url": f"{BASE_URL}/api/data/itemoverview", "type": "Tattoo"},
+    # 符文移植与纹身：同样尝试 stash 端点
+    "Runegrafts": {"url": f"{BASE_URL}/poe1/api/economy/stash/current/item/overview", "type": "Runegraft"},
+    "Tattoos": {"url": f"{BASE_URL}/poe1/api/economy/stash/current/item/overview", "type": "Tattoo"},
 }
 
-# 📖 超级汉化字典（涵盖通货、化石、精华、纹身、符文等近 300 个词条）
+# 📖 超级汉化字典（已包含通货、化石、精华、纹身、符文等近 300 个词条）
 NAME_MAPPING = {
     # ================= 基础通货与缩写 =================
     "Chaos Orb": "混沌石", "Divine Orb": "神圣石",
@@ -219,7 +218,6 @@ NAME_MAPPING = {
     "Tattoo of the Tukohama Warrior": "图克哈玛战士的文身", "Tattoo of the Tukohama Brawler": "图克哈玛斗士的文身",
     "Tattoo of the Rongokurai Brute": "隆戈库莱野蛮人的文身"
 }
-# ==========================================
 
 def get_league_id(target_name):
     """动态获取联赛 ID"""
