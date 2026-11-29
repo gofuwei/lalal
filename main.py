@@ -8,31 +8,29 @@ LEAGUE_NAME = "Covens"
 BASE_URL = "https://poe.ninja"
 
 CATEGORIES = {
+    # 通货与碎片：新版 Exchange 端点 (已跑通)
     "Currency": {"url": f"{BASE_URL}/poe1/api/economy/exchange/current/overview", "type": "Currency"},
     "Fragments": {"url": f"{BASE_URL}/poe1/api/economy/exchange/current/overview", "type": "Fragment"},
-    "DivinationCards": {"url": f"{BASE_URL}/api/data/itemoverview", "type": "DivinationCard"},
-    "Resonators": {"url": f"{BASE_URL}/api/data/itemoverview", "type": "Resonator"},
-    "Essences": {"url": f"{BASE_URL}/api/data/itemoverview", "type": "Essence"},
-    "Fossils": {"url": f"{BASE_URL}/api/data/itemoverview", "type": "Fossil"},
-    "Oils": {"url": f"{BASE_URL}/api/data/itemoverview", "type": "Oil"},
-    "Runegrafts": {"url": f"{BASE_URL}/api/data/itemoverview", "type": "Runegraft"},
-    "Tattoos": {"url": f"{BASE_URL}/api/data/itemoverview", "type": "Tattoo"},
+    
+    # 物品类：切换为最新的 Stash 端点 (修复 404)
+    "DivinationCards": {"url": f"{BASE_URL}/poe1/api/economy/stash/current/item/overview", "type": "DivinationCard"},
+    "Resonators": {"url": f"{BASE_URL}/poe1/api/economy/stash/current/item/overview", "type": "Resonator"},
+    "Essences": {"url": f"{BASE_URL}/poe1/api/economy/stash/current/item/overview", "type": "Essence"},
+    "Fossils": {"url": f"{BASE_URL}/poe1/api/economy/stash/current/item/overview", "type": "Fossil"},
+    "Oils": {"url": f"{BASE_URL}/poe1/api/economy/stash/current/item/overview", "type": "Oil"},
+    "Runegrafts": {"url": f"{BASE_URL}/poe1/api/economy/stash/current/item/overview", "type": "Runegraft"},
+    "Tattoos": {"url": f"{BASE_URL}/poe1/api/economy/stash/current/item/overview", "type": "Tattoo"},
 }
 
-# 📖 超级汉化字典（全量补齐）
+# 📖 超级汉化字典（全量补齐，不用动）
 NAME_MAPPING = {
     # --- 命运卡补充 ---
-    "The King's Blade": "国王之刃",
-    "The 虚空": "虚空", "The Void": "虚空",
-    "The 裂隙": "裂隙", "The Breach": "裂隙",
-    "The Aspirant": "志在必得",
-    "能量 Sword": "能量之剑", "Energy Sword": "能量之剑",
-    "The Harvester": "收获者",
+    "The King's Blade": "国王之刃", "The 虚空": "虚空", "The Void": "虚空",
+    "The 裂隙": "裂隙", "The Breach": "裂隙", "The Aspirant": "志在必得",
+    "能量 Sword": "能量之剑", "Energy Sword": "能量之剑", "The Harvester": "收获者",
     "Pearls Before Swine": "明珠暗投",
-    
     # --- 碎片补充 ---
     "Royal Visage": "皇家面容",
-
     # --- 精华全量补齐 (带 Of) ---
     "Screaming Essence Of Zeal": "热情之咆哮精华", "Screaming Essence Of Suffering": "苦难之咆哮精华",
     "Screaming Essence Of Hatred": "憎恨之咆哮精华", "Screaming Essence Of Greed": "贪婪之咆哮精华",
@@ -62,7 +60,6 @@ NAME_MAPPING = {
     "Muttering Essence Of Woe": "悲痛之呢喃精华",
     "Whispering Essence Of Hatred": "憎恨之低语精华", "Whispering Essence Of Woe": "悲痛之低语精华",
     "Whispering Essence Of Contempt": "轻视之低语精华", "Whispering Essence Of Greed": "贪婪之低语精华",
-
     # --- 精华普通版补漏 ---
     "Essence of Desolation": "哀恸精华", "Deafening Essence of Scorn": "傲视之破空精华",
     "Deafening Essence of Zeal": "热情之破空精华", "Essence of Trickery": "诡计精华",
@@ -87,7 +84,6 @@ NAME_MAPPING = {
     "Shrieking Essence of Anger": "愤怒之尖啸精华", "Shrieking Essence of Doubt": "疑惑之尖啸精华",
     "Shrieking Essence of Wrath": "雷霆之尖啸精华", "Shrieking Essence of Misery": "凄惨之尖啸精华",
     "Shrieking Essence of Dread": "忌惮之尖啸精华", "Shrieking Essence of Anguish": "煎熬之尖啸精华",
-
     # --- 碎片全量补齐 ---
     "Simulacrum Splinter": "梦魇拟像裂片", "Valdos Puzzle Box": "瓦尔多的谜之匣",
     "Reality Fragment": "现实碎片", "Devouring Fragment": "灭界碎片",
@@ -119,7 +115,6 @@ NAME_MAPPING = {
     "Memory Of Loneliness": "孤寂之回忆", "Memory Of Trauma": "创伤之回忆",
     "Zoraths Eye Of Malevolence": "Zorath's Eye of 怨毒光环", "Zoraths Eye Of Authority": "Zorath's Eye of 权威",
     "Zoraths Eye Of The Endless": "Zorath's Eye 无穷之", "Zoraths Eye Of The Inevitable": "Zorath's Eye of the Inevitable",
-    
     # --- 通货及缩写 ---
     "Alt": "改造石", "Fusing": "链结石", "Jewellers": "工匠石", "Alch": "点金石",
     "Scour": "重铸石", "Transmute": "蜕变石", "Portal": "传送卷轴", "Vaal": "瓦尔宝珠",
@@ -193,8 +188,7 @@ NAME_MAPPING = {
     "Orb Of Intention": "意念石", "Orb of Intention": "意念石",
     "Orb Of Dominance": "统御宝珠", "Orb of Dominance": "统御宝珠",
     "Mavens Orb": "贤主宝珠", "Maven's Orb": "贤主宝珠",
-    
-    # --- 其他分类 (化石、圣油、纹身、符文) ---
+    # --- 其他分类 ---
     "Hollow Fossil": "镂空化石", "Faceted Fossil": "棱面化石", "Fractured Fossil": "分裂化石",
     "Glyphic Fossil": "雕刻化石", "Sanctified Fossil": "圣洁化石", "Shuddering Fossil": "震颤化石",
     "Opulent Fossil": "丰裕化石", "Corroded Fossil": "腐蚀化石", "Dense Fossil": "致密化石",
@@ -274,18 +268,13 @@ def process_and_report(data, category_name, divine_rate, timestamp):
     def translate_name(en_name):
         if not en_name: return ""
         en_name = str(en_name).strip()
-        # 1. 尝试直接匹配
         if en_name in NAME_MAPPING:
             return NAME_MAPPING[en_name]
-        # 2. 尝试首字母大写的 'Of' 替换为小写
         en_name_of = en_name.replace(" Of ", " of ")
         if en_name_of in NAME_MAPPING:
             return NAME_MAPPING[en_name_of]
-        # 3. 处理碎片前缀被截断的特殊情况 (例如 Offer Dedication 被截断为 Offer)
         if en_name == "Offer":
-            # 在截断时无法区分具体是哪个，默认加上一个通用说明或者尝试判断价格，但这里直接统一为“女神祭品系列”
             return "女神祭品(系列)"
-        # 4. 没找到，原样返回
         return en_name
 
     if "core" in data:
