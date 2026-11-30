@@ -51,39 +51,48 @@ def build():
 
 def generate_html(final_data):
     html = """<!DOCTYPE html>
-<html>
+<html style="height: 100%; margin: 0; padding: 0;">
 <head>
     <meta charset="utf-8">
     <title>PoE 倒卖看板</title>
     <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
     <style>
-        body { font-family: Arial, sans-serif; margin: 20px; background-color: #1a1a1a; color: #ddd; padding-bottom: 550px; /* 为底部固定的图表留出空间 */ }
-        .tabs { margin-bottom: 20px; }
-        .tab-btn { padding: 10px 20px; margin-right: 5px; background: #333; color: white; border: none; cursor: pointer; border-radius: 5px; font-size: 16px;}
+        body { font-family: Arial, sans-serif; background-color: #1a1a1a; color: #ddd; height: 100%; display: flex; flex-direction: column; box-sizing: border-box; padding: 15px; margin: 0; overflow: hidden; }
+        h2 { margin: 0 0 10px 0; font-size: 20px; }
+        .tabs { margin-bottom: 15px; flex-shrink: 0; }
+        .tab-btn { padding: 8px 16px; margin-right: 5px; background: #333; color: white; border: none; cursor: pointer; border-radius: 5px; font-size: 14px;}
         .tab-btn.active { background: #0078D7; }
-        table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+        
+        /* 表格区域：占据剩余空间，内部独立滚动 */
+        .table-wrapper { flex: 1; overflow-y: auto; border: 1px solid #444; margin-bottom: 15px; }
+        table { width: 100%; border-collapse: collapse; }
         th, td { padding: 10px; border: 1px solid #444; text-align: left; }
-        th { background-color: #222; font-weight: bold; cursor: pointer; user-select: none; }
+        th { background-color: #222; font-weight: bold; cursor: pointer; user-select: none; position: sticky; top: 0; z-index: 10; }
         th:hover { background-color: #333; }
         tr:hover { background-color: #333; cursor: pointer; }
-        /* 将图表固定在底部 */
-        #chart-container { position: fixed; bottom: 0; left: 0; right: 0; height: 500px; background: #fff; padding: 10px; box-sizing: border-box; border-top: 2px solid #0078D7; z-index: 100; }
+        
+        /* 图表区域：固定高度，始终在底部 */
+        #chart-container { height: 350px; background: #fff; border-radius: 8px; padding: 10px; box-sizing: border-box; flex-shrink: 0; }
     </style>
 </head>
 <body>
     <h2>PoE 经济看板 (点击表头可切换排序)</h2>
     <div class="tabs" id="tabs"></div>
-    <table id="data-table">
-        <thead>
-            <tr>
-                <th>物品名称</th>
-                <th onclick="changeSort('latest_price')">单价 (C) <span id="sort-icon-price"></span></th>
-                <th onclick="changeSort('latest_trades')">每小时估算成交件数 <span id="sort-icon-trades"></span></th>
-                <th onclick="changeSort('latest_value')">每小时总交易额 (C) <span id="sort-icon-value"></span></th>
-            </tr>
-        </thead>
-        <tbody id="table-body"></tbody>
-    </table>
+    
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>物品名称</th>
+                    <th onclick="changeSort('latest_price')">单价 (C) <span id="sort-icon-price"></span></th>
+                    <th onclick="changeSort('latest_trades')">每小时估算成交件数 <span id="sort-icon-trades"></span></th>
+                    <th onclick="changeSort('latest_value')">每小时总交易额 (C) <span id="sort-icon-value"></span></th>
+                </tr>
+            </thead>
+            <tbody id="table-body"></tbody>
+        </table>
+    </div>
+    
     <div id="chart-container"></div>
 
     <script>
@@ -91,16 +100,15 @@ def generate_html(final_data):
         let currentCategory = Object.keys(dashboardData)[0] || "";
         let currentChart = null;
         
-        // 排序状态管理
-        let sortColumn = 'latest_value'; // 默认按总交易额排序
-        let sortAscending = false;       // 默认降序
+        let sortColumn = 'latest_value';
+        let sortAscending = false;
 
         function changeSort(col) {
             if (sortColumn === col) {
-                sortAscending = !sortAscending; // 同一列再次点击，切换升降序
+                sortAscending = !sortAscending;
             } else {
                 sortColumn = col;
-                sortAscending = false; // 切换新列时，默认降序
+                sortAscending = false;
             }
             renderTable();
         }
@@ -136,18 +144,15 @@ def generate_html(final_data):
             const tbody = document.getElementById('table-body');
             tbody.innerHTML = '';
             
-            // 获取当前分类的所有数据并复制一份，防止修改原数据
             let catData = [...(dashboardData[currentCategory] || [])];
             if (catData.length === 0) return;
             
-            // 核心排序逻辑
             catData.sort((a, b) => {
                 let valA = a[sortColumn];
                 let valB = b[sortColumn];
                 return sortAscending ? valA - valB : valB - valA;
             });
 
-            // 更新表头图标
             updateSortIcons();
 
             catData.forEach((item, index) => {
@@ -160,7 +165,6 @@ def generate_html(final_data):
                 `;
                 tr.onclick = () => renderChart(item);
                 
-                // 默认展示第一个物品的图表
                 if (index === 0) { setTimeout(() => renderChart(item), 100); }
                 
                 tbody.appendChild(tr);
@@ -173,9 +177,10 @@ def generate_html(final_data):
             const hist = item.history;
             
             const option = {
-                title: { text: item.name + ' 历史走势', left: 'center' },
+                title: { text: item.name + ' 历史走势', left: 'center', top: 0, textStyle: {fontSize: 16} },
                 tooltip: { trigger: 'axis' },
-                legend: { data: ['单价(C)', '估算成交件数'], top: 30 },
+                legend: { data: ['单价(C)', '估算成交件数'], top: 25 },
+                grid: { top: 70, bottom: 30, left: 50, right: 50 }, // 调整图表绘图区域
                 xAxis: { type: 'category', data: hist.time },
                 yAxis: [
                     { type: 'value', name: '单价', scale: true },
@@ -191,6 +196,9 @@ def generate_html(final_data):
 
         renderTabs();
         renderTable();
+        
+        // 窗口大小改变时，图表自适应重绘
+        window.addEventListener('resize', () => { if(currentChart) currentChart.resize(); });
     </script>
 </body>
 </html>"""
