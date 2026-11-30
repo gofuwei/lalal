@@ -1,7 +1,7 @@
 import csv
 import os
 import time
-from datetime import datetime
+from datetime import datetime, timedelta
 from curl_cffi import requests as curl_requests
 
 # ================= 配置区 =================
@@ -24,7 +24,6 @@ CATEGORIES = {
 # 📖 终极汉化字典
 NAME_MAPPING = {
     # --- 命运卡遗漏补全 ---
-    "The Floras Gift": "芙劳拉的赠礼", "The Flora's Gift": "芙劳拉的赠礼",
     "The Void": "虚空", "The Breach": "裂隙", "The Aspirant": "志在必得",
     "Energy Sword": "能量之剑", "The Harvester": "收获者", "Pearls Before Swine": "明珠暗投",
     "Rain Of Chaos": "混沌之雨", "The Lover": "情人", "The Scholar": "学者", "The Kings Blade": "国王之刃",
@@ -132,6 +131,7 @@ NAME_MAPPING = {
     "The Warlord": "军阀", "The Wolfs Shadow": "狼的影子", "Void Of The Elements": "元素虚空", "Ambitious Obsession": "野心执念",
     "Deadly Joy": "致命之愉", "Mitts": "露指手套", "The Fool": "愚人", "The Sacrifice": "牺牲", "The Visionary": "梦想家",
     "The Archmages Right Hand": "大法师的右手",
+    "The Floras Gift": "芙劳拉的赠礼", "The Flora's Gift": "芙劳拉的赠礼",
 
     # --- 碎片遗漏补全 ---
     "Offer": "女神祭品(系列)", "Royal Visage": "皇家面容",
@@ -440,7 +440,8 @@ def process_and_report(data, category_name, divine_rate, timestamp):
     print(f"  └─> {category_name} 生成成功，共 {len(rows)} 条数据。")
 
 def main():
-    timestamp = datetime.utcnow().strftime("%Y-%m-%d %H:%M:%S")
+    # 核心修改：将时间改为北京时间 (UTC + 8小时)
+    timestamp = (datetime.utcnow() + timedelta(hours=8)).strftime("%Y-%m-%d %H:%M:%S")
     
     league_id = get_league_id(LEAGUE_NAME)
     divine_rate = get_divine_rate(league_id)
