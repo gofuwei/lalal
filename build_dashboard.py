@@ -22,7 +22,6 @@ def build():
             time_str = row["timestamp"]
             
             price = float(row["price"])
-            # est_trades 是真实成交件数，volume 是总交易额
             est_trades = float(row.get("est_trades", 0))
             total_value = float(row.get("volume", 0))
             
@@ -33,21 +32,17 @@ def build():
 
     final_data = {}
     for cat, items in raw_data.items():
-        item_values = []
+        items_list = []
         for name, hist in items.items():
             if not hist["price"]: continue
-            # 用最新的总交易额来排序
-            latest_value = hist["total_value"][-1]
-            item_values.append((latest_value, name))
-        
-        # 按总交易额降序排，取前 50 名
-        item_values.sort(key=lambda x: x[0], reverse=True)
-        top_items = [name for val, name in item_values[:50]]
-        
-        final_data[cat] = {
-            "items": top_items,
-            "history": {name: items[name] for name in top_items}
-        }
+            items_list.append({
+                "name": name,
+                "latest_price": hist["price"][-1],
+                "latest_trades": hist["est_trades"][-1],
+                "latest_value": hist["total_value"][-1],
+                "history": hist
+            })
+        final_data[cat] = items_list
 
     os.makedirs("docs", exist_ok=True)
     with open("docs/index.html", "w", encoding="utf-8") as f:
@@ -62,27 +57,29 @@ def generate_html(final_data):
     <title>PoE 倒卖看板</title>
     <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
     <style>
-        body { font-family: Arial, sans-serif; margin: 20px; background-color: #1a1a1a; color: #ddd; }
+        body { font-family: Arial, sans-serif; margin: 20px; background-color: #1a1a1a; color: #ddd; padding-bottom: 550px; /* 为底部固定的图表留出空间 */ }
         .tabs { margin-bottom: 20px; }
         .tab-btn { padding: 10px 20px; margin-right: 5px; background: #333; color: white; border: none; cursor: pointer; border-radius: 5px; font-size: 16px;}
         .tab-btn.active { background: #0078D7; }
         table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
         th, td { padding: 10px; border: 1px solid #444; text-align: left; }
-        th { background-color: #222; font-weight: bold; }
+        th { background-color: #222; font-weight: bold; cursor: pointer; user-select: none; }
+        th:hover { background-color: #333; }
         tr:hover { background-color: #333; cursor: pointer; }
-        #chart-container { width: 100%; height: 500px; background: #fff; border-radius: 8px; padding: 10px; box-sizing: border-box; }
+        /* 将图表固定在底部 */
+        #chart-container { position: fixed; bottom: 0; left: 0; right: 0; height: 500px; background: #fff; padding: 10px; box-sizing: border-box; border-top: 2px solid #0078D7; z-index: 100; }
     </style>
 </head>
 <body>
-    <h2>PoE 经济看板 (按总交易额排序)</h2>
+    <h2>PoE 经济看板 (点击表头可切换排序)</h2>
     <div class="tabs" id="tabs"></div>
     <table id="data-table">
         <thead>
             <tr>
                 <th>物品名称</th>
-                <th>单价 (C)</th>
-                <th>每小时估算成交件数</th>
-                <th>每小时总交易额 (C)</th>
+                <th onclick="changeSort('latest_price')">单价 (C) <span id="sort-icon-price"></span></th>
+                <th onclick="changeSort('latest_trades')">每小时估算成交件数 <span id="sort-icon-trades"></span></th>
+                <th onclick="changeSort('latest_value')">每小时总交易额 (C) <span id="sort-icon-value"></span></th>
             </tr>
         </thead>
         <tbody id="table-body"></tbody>
@@ -94,6 +91,31 @@ def generate_html(final_data):
         let currentCategory = Object.keys(dashboardData)[0] || "";
         let currentChart = null;
         
+        // 排序状态管理
+        let sortColumn = 'latest_value'; // 默认按总交易额排序
+        let sortAscending = false;       // 默认降序
+
+        function changeSort(col) {
+            if (sortColumn === col) {
+                sortAscending = !sortAscending; // 同一列再次点击，切换升降序
+            } else {
+                sortColumn = col;
+                sortAscending = false; // 切换新列时，默认降序
+            }
+            renderTable();
+        }
+
+        function updateSortIcons() {
+            document.getElementById('sort-icon-price').innerText = '';
+            document.getElementById('sort-icon-trades').innerText = '';
+            document.getElementById('sort-icon-value').innerText = '';
+            
+            let icon = sortAscending ? '▲' : '▼';
+            if (sortColumn === 'latest_price') document.getElementById('sort-icon-price').innerText = icon;
+            if (sortColumn === 'latest_trades') document.getElementById('sort-icon-trades').innerText = icon;
+            if (sortColumn === 'latest_value') document.getElementById('sort-icon-value').innerText = icon;
+        }
+
         function renderTabs() {
             const tabsDiv = document.getElementById('tabs');
             tabsDiv.innerHTML = '';
@@ -113,39 +135,45 @@ def generate_html(final_data):
         function renderTable() {
             const tbody = document.getElementById('table-body');
             tbody.innerHTML = '';
-            const catData = dashboardData[currentCategory];
-            if (!catData) return;
             
-            catData.items.forEach((name, index) => {
-                const hist = catData.history[name];
-                const latestPrice = hist.price[hist.price.length - 1];
-                // 这里改用 est_trades 和 total_value
-                const latestTrades = hist.est_trades[hist.est_trades.length - 1];
-                const latestValue = hist.total_value[hist.total_value.length - 1];
-                
+            // 获取当前分类的所有数据并复制一份，防止修改原数据
+            let catData = [...(dashboardData[currentCategory] || [])];
+            if (catData.length === 0) return;
+            
+            // 核心排序逻辑
+            catData.sort((a, b) => {
+                let valA = a[sortColumn];
+                let valB = b[sortColumn];
+                return sortAscending ? valA - valB : valB - valA;
+            });
+
+            // 更新表头图标
+            updateSortIcons();
+
+            catData.forEach((item, index) => {
                 const tr = document.createElement('tr');
                 tr.innerHTML = `
-                    <td>${name}</td>
-                    <td>${latestPrice.toFixed(2)}</td>
-                    <td>${latestTrades.toFixed(0)}</td>
-                    <td>${latestValue.toFixed(0)}</td>
+                    <td>${item.name}</td>
+                    <td>${item.latest_price.toFixed(2)}</td>
+                    <td>${item.latest_trades.toFixed(0)}</td>
+                    <td>${item.latest_value.toFixed(0)}</td>
                 `;
-                tr.onclick = () => renderChart(name);
+                tr.onclick = () => renderChart(item);
                 
                 // 默认展示第一个物品的图表
-                if (index === 0) { setTimeout(() => renderChart(name), 100); }
+                if (index === 0) { setTimeout(() => renderChart(item), 100); }
                 
                 tbody.appendChild(tr);
             });
         }
 
-        function renderChart(name) {
+        function renderChart(item) {
             const chartDom = document.getElementById('chart-container');
             if (!currentChart) { currentChart = echarts.init(chartDom); }
-            const hist = dashboardData[currentCategory].history[name];
+            const hist = item.history;
             
             const option = {
-                title: { text: name + ' 历史走势', left: 'center' },
+                title: { text: item.name + ' 历史走势', left: 'center' },
                 tooltip: { trigger: 'axis' },
                 legend: { data: ['单价(C)', '估算成交件数'], top: 30 },
                 xAxis: { type: 'category', data: hist.time },
