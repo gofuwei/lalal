@@ -2,11 +2,11 @@ name: POE Covens Economy Tracker
 
 on:
   schedule:
-    - cron: '0,30 * * * *'  # 每小时的 0 分和 30 分自动运行
-  workflow_dispatch:         # 允许你随时手动点击测试
+    - cron: '0,30 * * * *'
+  workflow_dispatch:
 
 permissions:
-  contents: write            # 允许自动把数据存回你的仓库
+  contents: write
 
 jobs:
   build:
@@ -28,10 +28,13 @@ jobs:
           sleep 5
           python main.py
 
+      - name: Build Dashboard
+        run: python build_dashboard.py
+
       - name: Commit and push
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add .
+          git add data/ docs/
           git diff --staged --quiet || git commit -m "Update POE data $(date -u +%F_%H:%M)"
           git push
