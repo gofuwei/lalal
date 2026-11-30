@@ -2,8 +2,8 @@ name: POE Covens Economy Tracker
 
 on:
   schedule:
-    - cron: '0,30 * * * *'
-  workflow_dispatch:
+    - cron: '*/15 * * * *'  # 已修改为每 15 分钟运行一次
+  workflow_dispatch:         # 保留手动点击运行的按钮
 
 permissions:
   contents: write
