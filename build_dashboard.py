@@ -6,36 +6,39 @@ from collections import defaultdict
 def build():
     history_file = "data/历史数据.csv"
     if not os.path.exists(history_file):
-        # 如果新文件还没生成，尝试读一下旧文件兜底
         history_file = "data/history.csv"
         
     if not os.path.exists(history_file):
         print("暂无历史数据，跳过生成。")
         return
 
-    raw_data = defaultdict(lambda: defaultdict(lambda: {"time": [], "price": [], "volume": []}))
+    # 读取所有历史数据
+    raw_data = defaultdict(lambda: defaultdict(lambda: {"time": [], "price": [], "est_trades": [], "total_value": []}))
     with open(history_file, "r", encoding="utf-8-sig") as f:
         reader = csv.DictReader(f)
         for row in reader:
             cat = row["category"]
             name = row["name"]
             time_str = row["timestamp"]
+            
             price = float(row["price"])
-            volume = float(row["volume"])
+            # est_trades 是真实成交件数，volume 是总交易额
+            est_trades = float(row.get("est_trades", 0))
+            total_value = float(row.get("volume", 0))
             
             raw_data[cat][name]["time"].append(time_str)
             raw_data[cat][name]["price"].append(price)
-            raw_data[cat][name]["volume"].append(volume)
+            raw_data[cat][name]["est_trades"].append(est_trades)
+            raw_data[cat][name]["total_value"].append(total_value)
 
     final_data = {}
     for cat, items in raw_data.items():
         item_values = []
         for name, hist in items.items():
             if not hist["price"]: continue
-            latest_price = hist["price"][-1]
-            latest_vol = hist["volume"][-1]
-            total_value = latest_price * latest_vol
-            item_values.append((total_value, name))
+            # 用最新的总交易额来排序
+            latest_value = hist["total_value"][-1]
+            item_values.append((latest_value, name))
         
         # 按总交易额降序排，取前 50 名
         item_values.sort(key=lambda x: x[0], reverse=True)
@@ -78,7 +81,7 @@ def generate_html(final_data):
             <tr>
                 <th>物品名称</th>
                 <th>单价 (C)</th>
-                <th>每小时成交量</th>
+                <th>每小时估算成交件数</th>
                 <th>每小时总交易额 (C)</th>
             </tr>
         </thead>
@@ -116,15 +119,16 @@ def generate_html(final_data):
             catData.items.forEach((name, index) => {
                 const hist = catData.history[name];
                 const latestPrice = hist.price[hist.price.length - 1];
-                const latestVol = hist.volume[hist.volume.length - 1];
-                const totalValue = latestPrice * latestVol;
+                // 这里改用 est_trades 和 total_value
+                const latestTrades = hist.est_trades[hist.est_trades.length - 1];
+                const latestValue = hist.total_value[hist.total_value.length - 1];
                 
                 const tr = document.createElement('tr');
                 tr.innerHTML = `
                     <td>${name}</td>
                     <td>${latestPrice.toFixed(2)}</td>
-                    <td>${latestVol.toFixed(0)}</td>
-                    <td>${totalValue.toFixed(0)}</td>
+                    <td>${latestTrades.toFixed(0)}</td>
+                    <td>${latestValue.toFixed(0)}</td>
                 `;
                 tr.onclick = () => renderChart(name);
                 
@@ -143,15 +147,15 @@ def generate_html(final_data):
             const option = {
                 title: { text: name + ' 历史走势', left: 'center' },
                 tooltip: { trigger: 'axis' },
-                legend: { data: ['单价(C)', '成交量'], top: 30 },
+                legend: { data: ['单价(C)', '估算成交件数'], top: 30 },
                 xAxis: { type: 'category', data: hist.time },
                 yAxis: [
                     { type: 'value', name: '单价', scale: true },
-                    { type: 'value', name: '成交量', scale: true }
+                    { type: 'value', name: '件数', scale: true }
                 ],
                 series: [
                     { name: '单价(C)', type: 'line', data: hist.price, yAxisIndex: 0, smooth: true, itemStyle: {color: '#ff7f50'} },
-                    { name: '成交量', type: 'line', data: hist.volume, yAxisIndex: 1, smooth: true, itemStyle: {color: '#00bfff'} }
+                    { name: '估算成交件数', type: 'line', data: hist.est_trades, yAxisIndex: 1, smooth: true, itemStyle: {color: '#00bfff'} }
                 ]
             };
             currentChart.setOption(option);
