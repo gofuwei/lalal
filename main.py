@@ -24,6 +24,7 @@ CATEGORIES = {
 # 📖 终极汉化字典
 NAME_MAPPING = {
     # --- 命运卡遗漏补全 ---
+    "The Floras Gift": "芙劳拉的赠礼", "The Flora's Gift": "芙劳拉的赠礼",
     "The Void": "虚空", "The Breach": "裂隙", "The Aspirant": "志在必得",
     "Energy Sword": "能量之剑", "The Harvester": "收获者", "Pearls Before Swine": "明珠暗投",
     "Rain Of Chaos": "混沌之雨", "The Lover": "情人", "The Scholar": "学者", "The Kings Blade": "国王之刃",
