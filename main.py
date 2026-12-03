@@ -21,9 +21,9 @@ CATEGORIES = {
     "纹身": {"url": BASE_URL, "type": "Tattoo"},
 }
 
-# 📖 绝对精确字典（包含了你截图中暴露的所有英文）
+# 📖 终极绝对硬编码字典（从你发来的所有 csv 文件中提取并补全）
 NAME_MAPPING = {
-    # ================= 命运卡 (补全全部漏网之鱼) =================
+    # ================= 命运卡 =================
     "The Endurance": "耐久者", "The Scholar": "学者", "The Valkyrie": "女之武神",
     "The Wilted Rose": "枯萎玫瑰", "The Wretched": "死灵遗物", "The One With All": "完人",
     "Matryoshka": "套娃", "The Doppelganger": "傀儡", "The Lover": "情人", "The Risk": "危机",
@@ -76,8 +76,9 @@ NAME_MAPPING = {
     "The Hive Of Knowledge": "知识之巢", "The Return Of The Rat": "硕鼠归来", "Glimmer Of Hope": "希望微光",
     "The Price Of Loyalty": "忠诚的代价", "Divine Shard": "神圣碎片", "A Familiar Call": "熟悉的呼唤",
     "The 虚空": "The 虚空", "The 裂隙": "The 裂隙", "House of Mirrors": "明镜", "The Void": "The 虚空", "The Breach": "The 裂隙",
+    "The Floras Gift": "芙劳拉的赠礼", "The Flora's Gift": "芙劳拉的赠礼",
 
-    # ================= 通货 (补全漏网之鱼) =================
+    # ================= 通货 =================
     "Stacked Deck": "未知的命运卡", "Ancient Orb": "远古石", "Lesser Eldritch Ember": "次级古灵余烬",
     "Lesser Eldritch Ichor": "次级古灵溶液", "Grand Eldritch Ichor": "上级古灵溶液",
     "Greater Eldritch Ember": "高级古灵余烬", "Greater Eldritch Ichor": "高级古灵溶液",
@@ -87,7 +88,7 @@ NAME_MAPPING = {
     "Turbulent Catalyst": "猛烈催化剂", "Foulborn Regal Orb": "秽生富豪石", "Imbued Catalyst": "灌注催化剂",
     "Abrasive Catalyst": "研磨催化剂", "Noxious Catalyst": "有害催化剂", "Unstable Catalyst": "不稳定的催化剂",
     "Tempering Catalyst": "回火催化剂", "Sacred Orb": "崇神石", "Tainted Catalyst": "污秽催化剂",
-    "Eldritch Exalted Orb": "古灵崇高石", "Primordial Exalted Orb": "起源珠宝 崇高石", "Accelerating Catalyst": "加速催化剂",
+    "Eldritch Exalted Orb": "古灵崇高石", "Primordial Exalted Orb": "远古崇高石", "Accelerating Catalyst": "加速催化剂",
     "Dextral Catalyst": "右旋催化剂", "Sinistral Catalyst": "左旋催化剂", "Fracturing Orb": "破溃宝珠",
     "Veiled Chaos Orb": "加密混沌石", "Exceptional Eldritch Ichor": "卓越古灵溶液", "Mavens Chisel Of Threads": "线缕之贤主钉",
     "Tainted Mythic Orb": "污秽神秘石", "Fracturing Shard": "破溃碎片", "Tempering Orb": "回火石",
@@ -342,7 +343,8 @@ def process_and_report(data, category_name, divine_rate, timestamp):
     def translate_name(en_name):
         if not en_name: return ""
         en_name = str(en_name).strip()
-        # 1. 直接查精准字典
+        
+        # 1. 查精准字典
         if en_name in NAME_MAPPING: 
             return NAME_MAPPING[en_name]
         
